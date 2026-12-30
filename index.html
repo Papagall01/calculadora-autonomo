@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de Tarifa y Neto Autónomo España — Gratis y Sin Registro</title>
+  <meta name="description" content="Calculadora gratuita para autónomos y freelancers en España: calcula tu neto mensual tras cuota RETA, gastos, IRPF (0/7/15/19%) y colchón IVA 21%, o tu tarifa/hora ideal en modo inverso.">
+  <meta property="og:title" content="Calculadora de Tarifa y Neto Autónomo España">
+  <meta property="og:description" content="Modo inverso (neto objetivo → tarifa/hora) y modo directo (facturación → neto limpio) con desglose visual. 100% cliente.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://papagall01.github.io/calculadora-autonomo/">
+  <link rel="canonical" href="https://papagall01.github.io/calculadora-autonomo/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='34' font-weight='800' fill='%23ffffff' text-anchor='middle'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --soft: #e2e8f0;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --c-net: #0f766e;
+      --c-irpf: #d97706;
+      --c-reta: #6366f1;
+      --c-exp: #64748b;
+      --c-iva: #0284c7;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #78350f;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar { background: #0f172a; color: #fff; padding: 0.75rem 1.25rem; }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; color: #fff; text-decoration: none; }
+    .brand span { color: #2dd4bf; }
+    .top-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 0.45rem 0.85rem;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ghost { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .btn-ghost:hover { background: #334155; }
+    .btn-teal { background: #14b8a6; color: #042f2e; }
+    .btn-teal:hover { background: #2dd4bf; }
+
+    .wrap { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
+    .intro { text-align: center; margin-bottom: 1.25rem; }
+    .intro h1 { font-size: clamp(1.55rem, 3.6vw, 2.15rem); margin: 0 0 0.35rem; letter-spacing: -0.02em; }
+    .intro p { margin: 0 auto; max-width: 660px; color: var(--muted); font-size: 0.96rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--soft);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 600px) { .card { padding: 1.15rem; } }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: #e2e8f0;
+      padding: 0.35rem;
+      border-radius: 10px;
+      margin-bottom: 1.35rem;
+    }
+    @media (max-width: 560px) { .mode-switch { grid-template-columns: 1fr; } }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 760px) { .calc-grid { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 0.95rem; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .field label small { color: var(--muted); font-weight: 500; font-size: 0.75rem; }
+    .field input[type="number"], .field select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: var(--text);
+      background: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus, .field select:focus { outline: 2px solid #99f6e4; border-color: var(--accent); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 480px) { .row-2 { grid-template-columns: 1fr; } }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: 0.4rem; }
+    .preset-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--soft);
+      border-radius: 6px;
+      padding: 0.24rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .preset-chip:hover { background: var(--accent-soft); border-color: #5eead4; color: var(--accent); }
+
+    /* Results panel */
+    .result-hero {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 11px;
+      padding: 1.2rem 1.35rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .hero-lbl {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .hero-val {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin: 0.2rem 0;
+    }
+    .hero-sub { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+
+    .metrics-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--soft);
+      border-radius: 9px;
+      padding: 0.75rem 0.85rem;
+    }
+    .metric-box span { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .metric-box strong { display: block; font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 0.1rem; }
+
+    /* Stacked bar breakdown */
+    .bar-section { margin-top: 0.6rem; }
+    .bar-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .stacked-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 0.65rem;
+    }
+    .seg { height: 100%; transition: width 0.25s ease; }
+    .seg-net  { background: var(--c-net); }
+    .seg-irpf { background: var(--c-irpf); }
+    .seg-reta { background: var(--c-reta); }
+    .seg-exp  { background: var(--c-exp); }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+      font-size: 0.86rem;
+    }
+    .leg-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.35rem 0.55rem;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      font-variant-numeric: tabular-nums;
+    }
+    .leg-left { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .iva-box {
+      margin-top: 0.8rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 9px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+    .iva-box strong { color: #0369a1; font-variant-numeric: tabular-nums; font-size: 1rem; }
+
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.84rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .cta-box {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ecfeff 100%);
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius);
+      padding: 1.65rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .cta-box h2 { margin: 0 0 0.4rem; font-size: 1.25rem; color: var(--text); }
+    .cta-box p { margin: 0 auto 1.15rem; max-width: 580px; color: var(--muted); font-size: 0.92rem; }
+    .cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.7rem; }
+    .cta-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.78rem 1.4rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .cta-primary:hover { background: var(--accent-hover); }
+    .cta-sec {
+      display: inline-block;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      padding: 0.78rem 1.35rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .cta-sec:hover { background: var(--surface-alt); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.83rem;
+      padding: 0.5rem 1rem 2.5rem;
+    }
+    footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="https://papagall01.github.io/calculadora-autonomo/">Calculadora<span>Autónomo</span></a>
+      <div class="top-actions">
+        <button type="button" class="btn btn-ghost" id="lang-btn" aria-label="Switch language">EN</button>
+        <a class="btn btn-teal" href="https://papagall01.github.io/factura-rapida/" target="_blank" rel="noopener noreferrer" data-i18n="topInv">Factura Rápida Gratis</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="intro">
+      <h1 data-i18n="h1">Calculadora de Tarifa y Neto Autónomo (España)</h1>
+      <p data-i18n="sub">Calcula tu tarifa/hora ideal a partir del neto mensual que quieres ganar, o descubre cuánto dinero limpio te queda al facturar tras cuota RETA, gastos, IRPF e IVA separado.</p>
+    </div>
+
+    <div class="card">
+      <div class="mode-switch" role="tablist">
+        <button type="button" class="mode-btn active" id="tab-reverse" data-mode="reverse" role="tab" aria-selected="true" data-i18n="modeReverse">Modo inverso: Quiero ganar X € netos</button>
+        <button type="button" class="mode-btn" id="tab-forward" data-mode="forward" role="tab" aria-selected="false" data-i18n="modeForward">Modo directo: Facturo X €/mes</button>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Inputs column -->
+        <div>
+          <div class="field" id="wrap-target-net">
+            <label for="target-net"><span data-i18n="lblTargetNet">Neto mensual objetivo (€)</span> <small data-i18n="lblAfterTax">limpio en bolsillo</small></label>
+            <input type="number" id="target-net" min="0" step="50" value="2000">
+          </div>
+
+          <div class="field hidden" id="wrap-gross-in">
+            <label for="gross-in"><span data-i18n="lblGrossIn">Facturación mensual sin IVA (€)</span> <small data-i18n="lblBaseImp">base imponible</small></label>
+            <input type="number" id="gross-in" min="0" step="50" value="3200">
+          </div>
+
+          <div class="field">
+            <label for="reta-in"><span data-i18n="lblReta">Cuota autónomo RETA (€/mes)</span> <small data-i18n="lblEditable">editable</small></label>
+            <input type="number" id="reta-in" min="0" step="10" value="300">
+            <div class="presets">
+              <button type="button" class="preset-chip" data-reta="80" data-i18n="presetFlat">80 € Tarifa plana</button>
+              <button type="button" class="preset-chip" data-reta="230">230 €</button>
+              <button type="button" class="preset-chip" data-reta="300">300 €</button>
+              <button type="button" class="preset-chip" data-reta="420">420 €</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="exp-in"><span data-i18n="lblExp">Gastos deducibles (€/mes)</span> <small data-i18n="lblExpHint">gestoría, SaaS, equipo</small></label>
+            <input type="number" id="exp-in" min="0" step="10" value="150">
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="irpf-rate" data-i18n="lblIrpf">IRPF (%)</label>
+              <select id="irpf-rate">
+                <option value="0">0%</option>
+                <option value="7">7% (nuevo autónomo)</option>
+                <option value="15" selected>15% (general)</option>
+                <option value="19">19%</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="iva-rate" data-i18n="lblIva">IVA (%)</label>
+              <select id="iva-rate">
+                <option value="21" selected>21% (general)</option>
+                <option value="10">10% (reducido)</option>
+                <option value="4">4% (superreducido)</option>
+                <option value="0">0% (exento / export.)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2" id="wrap-hours">
+            <div class="field">
+              <label for="hours-week" data-i18n="lblHoursWeek">Horas facturables / sem</label>
+              <input type="number" id="hours-week" min="1" max="60" step="1" value="25">
+            </div>
+            <div class="field">
+              <label for="weeks-year" data-i18n="lblWeeksYear">Semanas laborables / año</label>
+              <input type="number" id="weeks-year" min="1" max="52" step="1" value="46">
+            </div>
+          </div>
+        </div>
+
+        <!-- Results column -->
+        <div>
+          <div class="result-hero">
+            <div class="hero-lbl" id="hero-lbl"></div>
+            <div class="hero-val" id="hero-val">0 €</div>
+            <div class="hero-sub" id="hero-sub"></div>
+          </div>
+
+          <div class="metrics-2">
+            <div class="metric-box">
+              <span id="m1-lbl"></span>
+              <strong id="m1-val">0 €</strong>
+            </div>
+            <div class="metric-box">
+              <span id="m2-lbl"></span>
+              <strong id="m2-val">0 €</strong>
+            </div>
+            <div class="metric-box">
+              <span id="m3-lbl"></span>
+              <strong id="m3-val">0 €</strong>
+            </div>
+            <div class="metric-box">
+              <span id="m4-lbl"></span>
+              <strong id="m4-val">0 €</strong>
+            </div>
+          </div>
+
+          <div class="bar-section">
+            <div class="bar-title">
+              <span data-i18n="barTitle">Reparto de tu base imponible mensual</span>
+              <span id="bar-base-lbl">0 €</span>
+            </div>
+            <div class="stacked-bar" aria-label="Desglose visual">
+              <div class="seg seg-net" id="seg-net" style="width:0%"></div>
+              <div class="seg seg-irpf" id="seg-irpf" style="width:0%"></div>
+              <div class="seg seg-reta" id="seg-reta" style="width:0%"></div>
+              <div class="seg seg-exp" id="seg-exp" style="width:0%"></div>
+            </div>
+            <div class="legend">
+              <div class="leg-row">
+                <span class="leg-left"><i class="dot" style="background:var(--c-net)"></i> <span data-i18n="legNet">Neto limpio estimado</span></span>
+                <strong id="leg-net-val">0 € (0%)</strong>
+              </div>
+              <div class="leg-row">
+                <span class="leg-left"><i class="dot" style="background:var(--c-irpf)"></i> <span data-i18n="legIrpf">IRPF (retención / reserva)</span></span>
+                <strong id="leg-irpf-val">0 € (0%)</strong>
+              </div>
+              <div class="leg-row">
+                <span class="leg-left"><i class="dot" style="background:var(--c-reta)"></i> <span data-i18n="legReta">Cuota RETA</span></span>
+                <strong id="leg-reta-val">0 € (0%)</strong>
+              </div>
+              <div class="leg-row">
+                <span class="leg-left"><i class="dot" style="background:var(--c-exp)"></i> <span data-i18n="legExp">Gastos deducibles</span></span>
+                <strong id="leg-exp-val">0 € (0%)</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="iva-box">
+            <div>
+              <strong style="color:#0369a1;font-size:0.86rem;" data-i18n="ivaTitle">Colchón IVA separado (no es ingreso)</strong>
+              <div style="font-size:0.77rem;color:#334155;" id="iva-note"></div>
+            </div>
+            <strong id="iva-val">+0 €</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer" data-i18n="disclaimer">
+      <strong>Aviso orientativo:</strong> Esta calculadora ofrece una estimación simplificada de flujo de caja mensual para autónomos en España. El resultado real anual depende de tus tramos exactos de IRPF en Renta (modelo 100), regularización de cuota RETA por ingresos reales, deducibilidad fiscal de gastos y si aplicas prorrata o exenciones de IVA. <strong>No sustituye el asesoramiento de una gestoría o asesor fiscal.</strong>
+    </div>
+
+    <div class="cta-box">
+      <h2 data-i18n="ctaTitle">Pasa de calcular tu tarifa a facturar y llevar tus trimestres en orden</h2>
+      <p data-i18n="ctaDesc">Emite facturas limpias en PDF gratis con Factura Rápida o consigue el Pack Autónomo &amp; Freelancer España (guía PDF de 9 págs. + 4 plantillas CSV listas para Excel/Sheets).</p>
+      <div class="cta-actions">
+        <a class="cta-primary" href="https://pablomober.gumroad.com/l/vniynu" target="_blank" rel="noopener noreferrer" data-i18n="ctaPack">Pack Autónomo &amp; Freelancer ES — $9+</a>
+        <a class="cta-sec" href="https://papagall01.github.io/factura-rapida/" target="_blank" rel="noopener noreferrer" data-i18n="ctaInv">Ir a Factura Rápida (Gratis)</a>
+      </div>
+    </div>
+
+    <footer>
+      <span data-i18n="footerNote">100% en tu navegador, sin cookies ni registro.</span> ·
+      <a href="https://papagall01.github.io/factura-rapida/" target="_blank" rel="noopener noreferrer">Factura Rápida</a> ·
+      <a href="https://papagall01.github.io/cs-cheatsheets/es-index.html" target="_blank" rel="noopener noreferrer" data-i18n="footerHub">Más herramientas gratis</a>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_LANG = 'calc_autonomo_lang_v1';
+      let lang = 'es';
+      let mode = 'reverse'; // 'reverse' | 'forward'
+
+      try {
+        const saved = localStorage.getItem(STORAGE_LANG);
+        if (saved === 'es' || saved === 'en') lang = saved;
+      } catch (e) {}
+
+      const I18N = {
+        es: {
+          topInv: 'Factura Rápida Gratis',
+          h1: 'Calculadora de Tarifa y Neto Autónomo (España)',
+          sub: 'Calcula tu tarifa/hora ideal a partir del neto mensual que quieres ganar, o descubre cuánto dinero limpio te queda al facturar tras cuota RETA, gastos, IRPF e IVA separado.',
+          modeReverse: 'Modo inverso: Quiero ganar X € netos',
+          modeForward: 'Modo directo: Facturo X €/mes',
+          lblTargetNet: 'Neto mensual objetivo (€)',
+          lblAfterTax: 'limpio en bolsillo',
+          lblGrossIn: 'Facturación mensual sin IVA (€)',
+          lblBaseImp: 'base imponible',
+          lblReta: 'Cuota autónomo RETA (€/mes)',
+          lblEditable: 'editable',
+          presetFlat: '80 € Tarifa plana',
+          lblExp: 'Gastos deducibles (€/mes)',
+          lblExpHint: 'gestoría, SaaS, equipo',
+          lblIrpf: 'IRPF (%)',
+          lblIva: 'IVA (%)',
+          lblHoursWeek: 'Horas facturables / sem',
+          lblWeeksYear: 'Semanas laborables / año',
+          barTitle: 'Reparto de tu base imponible mensual',
+          legNet: 'Neto limpio estimado',
+          legIrpf: 'IRPF (retención / reserva)',
+          legReta: 'Cuota RETA',
+          legExp: 'Gastos deducibles',
+          ivaTitle: 'Colchón IVA separado (no es ingreso)',
+          ivaNoteTpl: 'IVA {r}% recaudado para el modelo 303 trimestral.',
+          disclaimer: 'Aviso orientativo: Esta calculadora ofrece una estimación simplificada de flujo de caja mensual para autónomos en España. El resultado real anual depende de tus tramos exactos de IRPF en Renta (modelo 100), regularización de cuota RETA por ingresos reales, deducibilidad fiscal de gastos y exenciones de IVA. No sustituye el asesoramiento de una gestoría o asesor fiscal.',
+          ctaTitle: 'Pasa de calcular tu tarifa a facturar y llevar tus trimestres en orden',
+          ctaDesc: 'Emite facturas limpias en PDF gratis con Factura Rápida o consigue el Pack Autónomo & Freelancer España (guía PDF de 9 págs. + 4 plantillas CSV listas para Excel/Sheets).',
+          ctaPack: 'Pack Autónomo & Freelancer ES — $9+',
+          ctaInv: 'Ir a Factura Rápida (Gratis)',
+          footerNote: '100% en tu navegador, sin cookies ni registro.',
+          footerHub: 'Más herramientas gratis',
+          // Dynamic labels
+          revHeroLbl: 'Tarifa por hora recomendada (sin IVA)',
+          revHeroSubTpl: 'Con {h} h facturables/mes ({w} sem/año)',
+          revM1: 'Facturación base / mes',
+          revM2: 'Tarifa jornada (8 h)',
+          revM3: 'Total factura B2B (+IVA −IRPF)',
+          revM4: 'Facturación base anual',
+          fwdHeroLbl: 'Neto limpio estimado / mes',
+          fwdHeroSubTpl: 'Conservas el {p}% de tu base imponible',
+          fwdM1: 'Neto anual estimado (×12)',
+          fwdM2: 'Total a cobrar en banco (B2B)',
+          fwdM3: 'Tarifa efectiva / hora',
+          fwdM4: 'Impuestos + RETA / mes'
+        },
+        en: {
+          topInv: 'Free Invoice Generator',
+          h1: 'Spain Autónomo Rate & Net Income Calculator',
+          sub: 'Reverse-calculate your required hourly rate from a target monthly net income, or see how much you keep after RETA social security, expenses, IRPF, and separate VAT.',
+          modeReverse: 'Reverse mode: Target net €/month',
+          modeForward: 'Forward mode: Billing €/month',
+          lblTargetNet: 'Target monthly net (€)',
+          lblAfterTax: 'take-home cash',
+          lblGrossIn: 'Monthly billing ex-VAT (€)',
+          lblBaseImp: 'taxable base',
+          lblReta: 'RETA autónomo fee (€/mo)',
+          lblEditable: 'editable',
+          presetFlat: '€80 Flat rate',
+          lblExp: 'Deductible expenses (€/mo)',
+          lblExpHint: 'accountant, SaaS, gear',
+          lblIrpf: 'IRPF withholding (%)',
+          lblIva: 'VAT / IVA (%)',
+          lblHoursWeek: 'Billable hours / week',
+          lblWeeksYear: 'Working weeks / year',
+          barTitle: 'Monthly taxable base breakdown',
+          legNet: 'Estimated net take-home',
+          legIrpf: 'IRPF (withholding / buffer)',
+          legReta: 'RETA social security',
+          legExp: 'Deductible expenses',
+          ivaTitle: 'Separate VAT buffer (not income)',
+          ivaNoteTpl: 'Collected {r}% VAT set aside for quarterly Modelo 303.',
+          disclaimer: 'Orientative notice: This calculator gives a simplified monthly cash-flow estimate for Spanish autónomos. Actual annual taxes depend on progressive IRPF brackets (Modelo 100), RETA income-based adjustment, expense deductibility, and VAT exemptions. It does not replace a licensed gestoría or tax advisor.',
+          ctaTitle: 'Turn your target rate into clean invoices and stress-free quarters',
+          ctaDesc: 'Create free PDF invoices with Factura Rápida or grab Pack Autónomo & Freelancer España (9-page Spanish PDF guide + 4 spreadsheet-ready CSV templates).',
+          ctaPack: 'Pack Autónomo & Freelancer ES — $9+',
+          ctaInv: 'Open Factura Rápida (Free)',
+          footerNote: '100% client-side, no cookies or sign-up.',
+          footerHub: 'More free tools',
+          revHeroLbl: 'Recommended hourly rate (ex-VAT)',
+          revHeroSubTpl: 'Based on {h} billable hrs/month ({w} wks/yr)',
+          revM1: 'Required base billing / mo',
+          revM2: 'Equivalent day rate (8 h)',
+          revM3: 'B2B invoice transfer (+VAT −IRPF)',
+          revM4: 'Annual base billing',
+          fwdHeroLbl: 'Estimated net take-home / month',
+          fwdHeroSubTpl: 'You keep {p}% of your taxable base',
+          fwdM1: 'Estimated annual net (×12)',
+          fwdM2: 'B2B bank transfer (+VAT −IRPF)',
+          fwdM3: 'Effective hourly rate',
+          fwdM4: 'IRPF + RETA / month'
+        }
+      };
+
+      function t(k) {
+        return (I18N[lang] && I18N[lang][k]) || I18N.es[k] || k;
+      }
+
+      function fmtEur(n) {
+        const locale = lang === 'es' ? 'es-ES' : 'en-US';
+        return `${n.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} €`;
+      }
+
+      function fmtEurDec(n) {
+        const locale = lang === 'es' ? 'es-ES' : 'en-US';
+        return `${n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+      }
+
+      function readNum(id, fallback) {
+        const v = parseFloat(document.getElementById(id).value);
+        return Number.isFinite(v) && v >= 0 ? v : fallback;
+      }
+
+      function calculate() {
+        const reta = readNum('reta-in', 0);
+        const exp = readNum('exp-in', 0);
+        const irpfPct = readNum('irpf-rate', 15);
+        const ivaPct = readNum('iva-rate', 21);
+        const hoursWeek = Math.max(1, readNum('hours-week', 25));
+        const weeksYear = Math.max(1, Math.min(52, readNum('weeks-year', 46)));
+        const hoursMonth = (hoursWeek * weeksYear) / 12;
+
+        let base = 0;
+        let net = 0;
+        let irpfAmt = 0;
+
+        if (mode === 'reverse') {
+          const targetNet = readNum('target-net', 2000);
+          const denom = Math.max(0.01, 1 - irpfPct / 100);
+          base = (targetNet + reta + exp) / denom;
+          irpfAmt = base * (irpfPct / 100);
+          net = targetNet;
+        } else {
+          base = readNum('gross-in', 3200);
+          irpfAmt = base * (irpfPct / 100);
+          net = base - irpfAmt - reta - exp;
+        }
+
+        const ivaAmt = base * (ivaPct / 100);
+        const totalInvoice = base + ivaAmt - irpfAmt;
+        const hourly = base / hoursMonth;
+        const keepPct = base > 0 ? Math.round((net / base) * 100) : 0;
+
+        if (mode === 'reverse') {
+          document.getElementById('hero-lbl').textContent = t('revHeroLbl');
+          document.getElementById('hero-val').textContent = `${fmtEurDec(hourly)}/h`;
+          document.getElementById('hero-sub').textContent = t('revHeroSubTpl')
+            .replace('{h}', Math.round(hoursMonth))
+            .replace('{w}', weeksYear);
+          document.getElementById('m1-lbl').textContent = t('revM1');
+          document.getElementById('m1-val').textContent = fmtEur(base);
+          document.getElementById('m2-lbl').textContent = t('revM2');
+          document.getElementById('m2-val').textContent = fmtEur(hourly * 8);
+          document.getElementById('m3-lbl').textContent = t('revM3');
+          document.getElementById('m3-val').textContent = fmtEur(totalInvoice);
+          document.getElementById('m4-lbl').textContent = t('revM4');
+          document.getElementById('m4-val').textContent = fmtEur(base * 12);
+        } else {
+          document.getElementById('hero-lbl').textContent = t('fwdHeroLbl');
+          document.getElementById('hero-val').textContent = fmtEur(net);
+          document.getElementById('hero-val').style.color = net < 0 ? '#b91c1c' : 'var(--text)';
+          document.getElementById('hero-sub').textContent = t('fwdHeroSubTpl').replace('{p}', keepPct);
+          document.getElementById('m1-lbl').textContent = t('fwdM1');
+          document.getElementById('m1-val').textContent = fmtEur(net * 12);
+          document.getElementById('m2-lbl').textContent = t('fwdM2');
+          document.getElementById('m2-val').textContent = fmtEur(totalInvoice);
+          document.getElementById('m3-lbl').textContent = t('fwdM3');
+          document.getElementById('m3-val').textContent = `${fmtEurDec(hourly)}/h`;
+          document.getElementById('m4-lbl').textContent = t('fwdM4');
+          document.getElementById('m4-val').textContent = fmtEur(irpfAmt + reta);
+        }
+        if (mode === 'reverse') {
+          document.getElementById('hero-val').style.color = 'var(--text)';
+        }
+
+        // Visual breakdown bar (uses positive clamped shares so CSS widths sum cleanly to 100%)
+        const safeBase = Math.max(1, base);
+        const posNet = Math.max(0, net);
+        const sumParts = Math.max(safeBase, posNet + irpfAmt + reta + exp);
+        document.getElementById('bar-base-lbl').textContent = fmtEur(base);
+        document.getElementById('seg-net').style.width = `${(posNet / sumParts) * 100}%`;
+        document.getElementById('seg-irpf').style.width = `${(irpfAmt / sumParts) * 100}%`;
+        document.getElementById('seg-reta').style.width = `${(reta / sumParts) * 100}%`;
+        document.getElementById('seg-exp').style.width = `${(exp / sumParts) * 100}%`;
+
+        const pctStr = (val) => `${base > 0 ? Math.round((val / base) * 100) : 0}%`;
+        document.getElementById('leg-net-val').textContent = `${fmtEur(net)} (${pctStr(net)})`;
+        document.getElementById('leg-irpf-val').textContent = `${fmtEur(irpfAmt)} (${pctStr(irpfAmt)})`;
+        document.getElementById('leg-reta-val').textContent = `${fmtEur(reta)} (${pctStr(reta)})`;
+        document.getElementById('leg-exp-val').textContent = `${fmtEur(exp)} (${pctStr(exp)})`;
+
+        document.getElementById('iva-val').textContent = `+${fmtEur(ivaAmt)}`;
+        document.getElementById('iva-note').textContent = t('ivaNoteTpl').replace('{r}', ivaPct);
+      }
+
+      function setMode(newMode) {
+        mode = newMode;
+        document.getElementById('tab-reverse').classList.toggle('active', mode === 'reverse');
+        document.getElementById('tab-forward').classList.toggle('active', mode === 'forward');
+        document.getElementById('tab-reverse').setAttribute('aria-selected', mode === 'reverse' ? 'true' : 'false');
+        document.getElementById('tab-forward').setAttribute('aria-selected', mode === 'forward' ? 'true' : 'false');
+        document.getElementById('wrap-target-net').classList.toggle('hidden', mode !== 'reverse');
+        document.getElementById('wrap-gross-in').classList.toggle('hidden', mode !== 'forward');
+        calculate();
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = lang;
+        document.getElementById('lang-btn').textContent = lang === 'es' ? 'EN' : 'ES';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.dataset.i18n;
+          el.textContent = t(k);
+        });
+        calculate();
+      }
+
+      document.getElementById('tab-reverse').addEventListener('click', () => setMode('reverse'));
+      document.getElementById('tab-forward').addEventListener('click', () => setMode('forward'));
+      document.getElementById('lang-btn').addEventListener('click', () => {
+        lang = lang === 'es' ? 'en' : 'es';
+        try { localStorage.setItem(STORAGE_LANG, lang); } catch (e) {}
+        applyLanguage();
+      });
+
+      document.querySelectorAll('[data-reta]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('reta-in').value = btn.dataset.reta;
+          calculate();
+        });
+      });
+
+      ['target-net', 'gross-in', 'reta-in', 'exp-in', 'irpf-rate', 'iva-rate', 'hours-week', 'weeks-year'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', calculate);
+        el.addEventListener('change', calculate);
+      });
+
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>
